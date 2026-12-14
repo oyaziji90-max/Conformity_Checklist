@@ -1,0 +1,162 @@
+html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RACS - Client Requirement Generator</title>
+<style>
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #1f2937; }
+  .container { max-width: 900px; margin: auto; background: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+  h1 { margin-top: 0; color: #0f5132; font-size: 22px; border-bottom: 2px solid #e5e7eb; padding-bottom: 10px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .box { background: #f9fafb; padding: 15px; border-radius: 8px; border: 1px solid #e5e7eb; }
+  h3 { margin-top: 0; font-size: 15px; color: #374151; }
+  label { display: block; margin-bottom: 8px; cursor: pointer; font-size: 14px; }
+  input[type="text"] { width: 95%; padding: 8px; margin-bottom: 12px; border: 1px solid #d1d5db; border-radius: 5px; }
+  .btns { margin-top: 15px; display: flex; gap: 10px; }
+  button { padding: 10px 18px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 14px; }
+  .btn-gen { background: #0f5132; color: white; }
+  .btn-copy { background: #2563eb; color: white; }
+  textarea { width: 100%; height: 280px; margin-top: 15px; padding: 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: inherit; font-size: 14px; line-height: 1.5; }
+  @media (max-width: 650px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Saudi Conformity & Certification — Client Requirement Generator</h1>
+  <div class="grid">
+    <div class="box">
+      <h3>1. Client & Service Type</h3>
+      <input type="text" id="clientName" placeholder="Client / Company Name (Optional)">
+      <input type="text" id="productName" placeholder="Product Name (e.g., LED Lights / Cosmetics)">
+      <label><input type="checkbox" value="pcoc"> PCoC (SABER Product Conformity)</label>
+      <label><input type="checkbox" value="scoc"> SCoC (SABER Shipment Conformity)</label>
+      <label><input type="checkbox" value="sqm"> Saudi Quality Mark (SQM)</label>
+      <label><input type="checkbox" value="iecex"> IECEx Scope (Explosive Atmospheres)</label>
+      <label><input type="checkbox" value="ghad"> SFDA GHAD Registration (Product Listing)</label>
+      <label><input type="checkbox" value="faseh"> SFDA Faseh CoC (Shipment Conformity)</label>
+    </div>
+    <div class="box">
+      <h3>2. Additional Product Conditions</h3>
+      <label><input type="checkbox" value="trademark"> Brand / Trademark on Product</label>
+      <label><input type="checkbox" value="electrical"> Electrical / IECEE / RoHS / Energy Efficiency</label>
+      <label><input type="checkbox" value="mixed"> Mixed Shipment (Multiple HS Codes)</label>
+      <label><input type="checkbox" value="msds"> Chemical / Hazardous Product (MSDS)</label>
+    </div>
+  </div>
+  <div class="btns">
+    <button class="btn-gen" onclick="generateText()">Generate Bilingual Checklist</button>
+    <button class="btn-copy" onclick="copyText()">Copy Message</button>
+  </div>
+  <textarea id="output" placeholder="Your ready-to-send English & Arabic client message will appear here..."></textarea>
+</div>
+
+<script>
+const reqs = {
+  pcoc: [
+    "Accredited Lab Test Report (ISO 17025) / تقرير اختبار معتمد للمنتج",
+    "Clear Product & Rating Label Photos (with Arabic info) / صور واضحة للمنتج وبطاقة البيانات باللغة العربية",
+    "Arabic User Manual & Safety Instructions / دليل المستخدم وتعليمات السلامة باللغة العربية",
+    "Manufacturer Declaration of Conformity / إقرار المطابقة من المصنع",
+"Importer Declartion of Conformity / إقرار المطابقة من المستورد",
+"Risk Assessment Form / نموذج تقييم المخاطر",
+
+  ],
+  scoc: [
+    "Valid SABER PCoC Certificate Number / رقم شهادة مطابقة المنتج (PCoC) السارية في سابر",
+    "Final Commercial Invoice / الفاتورة التجارية النهائية",
+    "Packing List / قائمة التعبئة",
+    "Certificate of Origin / شهادة المنشأ"
+  ],
+  sqm: [
+    "Industrial License / الترخيص الصناعي",
+    "Commercial Registration / Business License / السجل التجاري أو رخصة مزاولة النشاط",
+    "Brand Registration Certificate / شهادة تسجيل العلامة التجارية",
+    "Organizational Structure / الهيكل التنظيمي للمنشأة",
+    "Quality Manual or Quality Management System Documentation / دليل الجودة أو وثائق نظام إدارة الجودة",
+    "ISO Quality Certificates / شهادات الجودة (مثل ISO 9001)",
+    "Quality Control Plan / خطة ضبط ومراقبة الجودة",
+    "Product Catalogues / كتالوجات المنتجات",
+    "Factory Location (Google Maps link and full address in PDF format) / موقع المصنع (رابط خرائط جوجل والعنوان الكامل بصيغة PDF)",
+    "Self-Monitoring (Internal Test Reports) for the last three months / تقارير الاختبارات الداخلية (الرقابة الذاتية) لآخر ثلاثة أشهر",
+    "Complete Test Report from an ISO 17025 Accredited Laboratory (including lab accreditation and scope) / تقرير اختبار كامل من مختبر معتمد وفق ISO 17025 (متضمناً شهادة الاعتماد ومجال الاعتماد)",
+    "Barcode Certificate (GS1) / شهادة الباركود (GS1)"
+  ],
+  iecex: [
+    "IECEx Certificate along with corresponding IECEx Test Report (cover and detailed copy) / شهادة IECEx مع تقرير الاختبار المطابق لها (نسخة الغلاف والنسخة التفصيلية)",
+    "Valid and latest Quality Assessment Report (QAR) summary and detailed copy / أحدث تقرير تقييم جودة ساري المفعول (QAR) (ملخص ونسخة تفصيلية)",
+    "ATEX Certificate (if the product falls under ATEX scope) / شهادة ATEX (في حال كان المنتج خاضعاً لنطاق ATEX)",
+    "Arabic User Manual / دليل المستخدم باللغة العربية",
+    "Rated Label for every model / بطاقة البيانات الفنية (Rated Label) لكل موديل",
+    "Application Form (signed, stamped, and with numbers typed in English only — will be provided later) / نموذج الطلب (موقع ومختوم مع كتابة الأرقام باللغة الإنجليزية فقط — سيتم تزويدكم به لاحقاً)",
+    "Manufacturer Declaration of Conformity (signed and stamped by manufacturer — will be provided later) / إقرار المطابقة من المصنع (موقع ومختوم من المصنع — سيتم تزويدكم به لاحقاً)"
+  ],
+  ghad: [
+    "Commercial Registration (CR) of your Saudi Distributor / السجل التجاري للموزع السعودي",
+    "GHAD Account Details (if RACS will manage the notification) / بيانات حساب منصة غد (في حال قيام راكس بإدارة الإدراج)",
+    "Authorization Letter from the Brand Owner (signed and stamped) / خطاب تفويض من مالك العلامة التجارية (موقع ومختوم)",
+    "Product Formulation / Ingredient List (INCI) / تركيبة المنتج وقائمة المكونات الكاملة (INCI)",
+    "Certificate of Analysis (COA) / شهادة التحليل (COA)",
+    "Clear Product Photos / صور واضحة للمنتج",
+    "Product Label Artwork / Photos / تصميم أو صور ملصق المنتج",
+    "GMP Certificate of Factory / شهادة ممارسات التصنيع الجيد للمصنع (GMP)"
+  ],
+  faseh: [
+    "Ingredient List / قائمة المكونات",
+    "Product Photos / صور المنتج",
+    "Label Artwork / Photos (including Arabic labelling) / تصميم أو صور ملصق المنتج (متضمناً البيانات باللغة العربية)",
+    "Test Reports / تقارير الاختبارات المعتمدة",
+    "Packing List (including quantities and batch numbers) / قائمة التعبئة (متضمنة الكميات وأرقام التشغيلات / Batch Numbers)",
+    "Commercial Invoice / الفاتورة التجارية"
+  ],
+  trademark: [
+    "Valid Trademark Registration Certificate (or Brand Authorization Letter) / شهادة تسجيل العلامة التجارية أو خطاب تفويض"
+  ],
+  electrical: [
+    "Valid IECEE Recognition Certificate / شهادة الاعتراف الدولية (IECEE)",
+    "RoHS Declaration & Test Report / إقرار وتقرير اختبار تقييد المواد الخطرة (RoHS)",
+    "SASO Energy / Water Efficiency Card (if applicable) / بطاقة كفاءة الطاقة أو ترشيد المياه"
+  ],
+  mixed: [
+    "Itemized Invoice separating each category by its exact HS Code / فاتورة مفصلة تفصل كل صنف حسب رمز النظام المنسق (HS Code)"
+  ],
+  msds: [
+    "Material Safety Data Sheet (MSDS) / صحيفة بيانات سلامة المواد (MSDS)"
+  ]
+};
+
+function generateText() {
+  const client = document.getElementById("clientName").value.trim();
+  const product = document.getElementById("productName").value.trim();
+  const checked = Array.from(document.querySelectorAll('input[type="checkbox"]:checked')).map(c => c.value);
+
+  if (checked.length === 0) {
+    alert("Please select at least one service or condition.");
+    return;
+  }
+
+  let list = [];
+  checked.forEach(key => { if (reqs[key]) list = list.concat(reqs[key]); });
+  list = [...new Set(list)];
+
+  let msg = `Dear ${client || "Valued Client"},\nتحية طيبة وبعد،\n\n`;
+  msg += `To proceed with your certification request${product ? " for (" + product + ")" : ""}, please provide the following required documents:\n`;
+  msg += `للمباشرة في إجراءات المطابقة${product ? " لمنتج (" + product + ")" : ""}، يرجى تزويدنا بالمستندات المطلوبة التالية:\n\n`;
+
+  list.forEach((item, i) => { msg += `${i + 1}. ${item}\n`; });
+
+  msg += `\nPlease share clear PDF copies so our technical team can review and initiate the process.\nيرجى إرسال نسخ واضحة بصيغة PDF ليتمكن فريقنا الفني من مراجعتها والبدء في الإجراءات.\n\nBest regards,\nRACS Technical & Certification Team`;
+  document.getElementById("output").value = msg;
+}
+
+function copyText() {
+  const out = document.getElementById("output");
+  if (!out.value) return;
+  out.select();
+  navigator.clipboard.writeText(out.value);
+  alert("Checklist copied! Ready to paste into WhatsApp or Email.");
+}
+</script>
+</body>
+</html>
